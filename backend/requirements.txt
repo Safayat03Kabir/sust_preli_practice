@@ -1,0 +1,35 @@
+# ---------------------------------------------------------
+# backend/requirements.txt
+# FastAPI service for the AI-Powered Rural Healthcare
+# Triage Assistant (Phase 1 MVP).
+# ---------------------------------------------------------
+
+# ---- Web framework ----
+fastapi==0.115.0
+uvicorn[standard]==0.30.6
+
+# ---- Data validation ----
+# Pydantic 2.13.x pulls pydantic-core 2.47.x which ships a
+# real cp314 wheel (pyo3 ≥ 0.27). Earlier 2.10/2.9 pins still
+# pin pydantic-core to a 3.13-only wheel.
+pydantic==2.13.4
+pydantic-settings==2.14.2
+
+# ---- Database ----
+sqlalchemy==2.0.51
+# psycopg 3 is the actively maintained PostgreSQL driver;
+# it ships pre-compiled wheels for CPython 3.14 on macOS
+# arm64 and bundles its own libpq (avoids the PG18 header
+# skew that broke psycopg2-binary 2.9.9).
+psycopg[binary]==3.3.4     # PostgreSQL driver (v3)
+alembic==1.14.0            # For future schema migrations
+
+# ---- HTTP client for LLM providers ----
+httpx==0.27.2
+
+# ---- Translation ----
+deep-translator==1.11.4    # Bengali -> English
+
+# ---- Utilities ----
+python-dotenv==1.0.1
+python-multipart==0.0.10   # Future: form/voice uploads

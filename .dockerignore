@@ -1,0 +1,48 @@
+# ---------------------------------------------------------
+# .dockerignore
+# ---------------------------------------------------------
+# Keep the build context small and prevent venvs, caches, and
+# secrets from being COPY'd into the image.
+# ---------------------------------------------------------
+
+# Python
+__pycache__/
+*.py[cod]
+*.so
+*.egg-info/
+.eggs/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+pip-wheel-meta/
+
+# Virtualenvs (host venvs are not used inside the image)
+backend/.venv/
+frontend/.venv/
+.venv/
+venv/
+
+# Streamlit runtime
+.streamlit/secrets.toml
+
+# Data and artefacts
+data/
+*.db
+*.sqlite
+*.sqlite3
+pip_error.txt
+*.log
+
+# Editor / OS
+.DS_Store
+.idea/
+.vscode/
+.puku/
+
+# Git
+.git/
+.gitignore
+
+# The compose file itself is not needed in the image
+docker-compose.yml
+docker-compose.*.yml

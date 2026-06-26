@@ -1,0 +1,13 @@
+# ---------------------------------------------------------
+# frontend/requirements.txt
+# Streamlit UI for the AI-Powered Rural Healthcare
+# Triage Assistant (Phase 1 MVP).
+# ---------------------------------------------------------
+
+streamlit==1.50.0
+requests==2.32.3
+# pandas 2.2.x has no cp314 wheel; pip falls back to sdist which
+# requires a C compiler that the slim image doesn't ship. pandas
+# 3.x ships native cp314 wheels.
+pandas
+python-dotenv==1.1.1

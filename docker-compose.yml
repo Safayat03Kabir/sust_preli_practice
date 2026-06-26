@@ -1,0 +1,77 @@
+# Phase 1 MVP stack for the AI-Powered Rural Healthcare Triage Assistant.
+# Three services on a shared bridge network: postgres, backend (FastAPI:8000),
+# frontend (Streamlit:8501). Source is bind-mounted so host edits trigger reload.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: triage_postgres
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - triage_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks: [triage_net]
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: triage_backend
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      # Inside compose, the DB host is the service name, not localhost.
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      PYTHONPATH: /app
+      PYTHONUNBUFFERED: "1"
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app/backend
+      - ./frontend:/app/frontend  # mounted so backend can reference shared types if needed
+    depends_on:
+      postgres: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    networks: [triage_net]
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    container_name: triage_frontend
+    restart: unless-stopped
+    environment:
+      API_BASE_URL: http://backend:8000
+      PYTHONPATH: /app
+      PYTHONUNBUFFERED: "1"
+      STREAMLIT_SERVER_ADDRESS: 0.0.0.0
+      STREAMLIT_SERVER_PORT: 8501
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./frontend:/app/frontend
+    depends_on:
+      backend: { condition: service_started }
+    networks: [triage_net]
+
+networks:
+  triage_net:
+    driver: bridge
+
+volumes:
+  triage_pgdata:
+    driver: local
